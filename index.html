@@ -204,9 +204,15 @@
       font-weight: 700;
       color: var(--cor-texto);
       line-height: 1.3;
-      margin-bottom: 14px;
+      margin-bottom: 4px;
       word-break: break-word;
     }
+    .ra-aluno {
+      font-size: .95rem;
+      color: var(--cor-texto-suave);
+      margin-bottom: 14px;
+    }
+    .ra-aluno strong { color: var(--cor-texto); font-weight: 600; }
 
     /* Box própria da justificativa */
     .box-justificativa {
@@ -511,6 +517,24 @@
         frag.appendChild(div);
       }
 
+      // 1.1) RA logo abaixo do nome
+      const kRA = Object.keys(dados).find(k => {
+        const n = normalizarChave(k);
+        return n === 'ra' || n.startsWith('registroacademico');
+      });
+      if (kRA) {
+        usadas.push(kRA);
+        const linhaRA = document.createElement('div');
+        linhaRA.className = 'ra-aluno';
+        const rotuloRA = document.createElement('span');
+        rotuloRA.textContent = 'RA: ';
+        const valorRA = document.createElement('strong');
+        const vRA = String(dados[kRA] ?? '').trim();
+        valorRA.textContent = vRA || '—';
+        linhaRA.append(rotuloRA, valorRA);
+        frag.appendChild(linhaRA);
+      }
+
       // 2) Nota padronizada logo após o nome, em destaque
       const chaves = Object.keys(dados);
       const kPad = chaves.find(k => normalizarChave(k).startsWith('notapadroniz'));
@@ -563,10 +587,9 @@
         if (kJust) boxDiscursiva = box;
       }
 
-      // 4) Campos principais, na ordem definida: RA, total de acertos, porcentagem, erros, em branco
+      // 4) Campos principais, na ordem definida: total de acertos, porcentagem, erros, em branco
       const ehPorc = n => n.includes('porcent') || n.includes('percent') || n.includes('%');
       const ordem = [
-        n => n === 'ra' || n.startsWith('registroacademico'),
         n => n.includes('acerto') && !ehPorc(n),
         n => ehPorc(n),
         n => n.includes('erro'),
