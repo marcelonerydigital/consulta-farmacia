@@ -233,6 +233,31 @@
       word-break: break-word;
     }
 
+
+
+    /* Bloco separado: detalhamento da nota (questão discursiva) */
+    .bloco-discursiva {
+      margin-top: 28px;
+      padding: 16px;
+      background: rgba(255, 255, 255, .65);
+      border: 1px dashed var(--cor-sucesso);
+      border-radius: 12px;
+    }
+    .bloco-discursiva .titulo-bloco {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--cor-texto-suave);
+      margin-bottom: 12px;
+    }
+    .bloco-discursiva .bloco-nota-disc { margin-top: 0; }
+    .bloco-discursiva .titulo-bloco + .box-justificativa { margin-top: 0; }
+
+    .bloco-nota-disc { margin-top: 16px; }
+    .bloco-nota-disc + .box-justificativa { margin-top: 10px; }
+    #resultado .bloco-nota-disc { grid-template-columns: 1fr; }
+
     /* Destaque para "Nota padronizada" */
     .item-dado.item-destaque {
       background: rgba(245, 166, 35, .18);
@@ -251,6 +276,21 @@
       color: var(--cor-texto);
     }
 
+    /* Nota da discursiva: destaque mais discreto que a nota padronizada */
+    .bloco-nota-disc .item-dado.item-destaque {
+      background: rgba(245, 166, 35, .08);
+      border: 1px solid rgba(245, 166, 35, .45);
+      padding: 8px 12px;
+    }
+    .bloco-nota-disc .item-dado.item-destaque dt {
+      font-weight: 500;
+      color: var(--cor-texto-suave);
+    }
+    .bloco-nota-disc .item-dado.item-destaque dd {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
     .item-dado {
       display: grid;
       grid-template-columns: minmax(120px, 38%) 1fr;
@@ -258,7 +298,7 @@
       padding: 10px 0;
       border-bottom: 1px solid rgba(0,0,0,.08);
     }
-    .item-dado:last-child { border-bottom: none; }
+    .item-dado:not(.item-destaque):last-child { border-bottom: none; }
     .item-dado dt {
       font-size: .85rem;
       font-weight: 500;
@@ -305,11 +345,7 @@
       }
       .instrucoes { align-self: stretch; }
       .campos { grid-template-columns: minmax(0, 1fr); }  /* campos empilhados dentro da coluna do formulário */
-      #resultado { grid-column: 1 / -1; }                 /* resultado ocupa toda a largura */
-      #resultado .lista-dados {
-        grid-template-columns: 1fr 1fr;
-        column-gap: 32px;
-      }
+      #resultado { grid-column: 1 / -1; }                 /* resultado ocupa toda a largura, com os dados em coluna única, na ordem definida */
     }
 
     /* Telas muito largas */
@@ -437,6 +473,12 @@
         .toLowerCase().replace(/[\s_\-]+/g, '');
     }
 
+    /* Valores numéricos iguais a zero (0, 0,0, 0.00, 0%, 0,00%) são exibidos como "-" */
+    function formatarValor(valor) {
+      const t = String(valor).trim();
+      return /^[-+]?0+([.,]0+)?\s*%?$/.test(t) ? '-' : valor;
+    }
+
     /* Localiza a coluna na linha retornada, aceitando variações de nome.
        Se o nome da sua coluna for diferente, inclua-o na lista correspondente. */
     const COLUNAS = {
@@ -469,29 +511,90 @@
         frag.appendChild(div);
       }
 
-      // 2) Justificativa: marcada como já usada; a box é adicionada ao final (passo 4)
-      const kJust = acharChave(dados, COLUNAS.justificativa);
-      let boxJustificativa = null;
-      if (kJust) {
-        usadas.push(kJust);
+      // 2) Nota padronizada logo após o nome, em destaque
+      const chaves = Object.keys(dados);
+      const kPad = chaves.find(k => normalizarChave(k).startsWith('notapadroniz'));
+      if (kPad) {
+        usadas.push(kPad);
+        frag.appendChild(montarListaDados({ [kPad]: dados[kPad] }));
+      }
+
+      // 3) Questão discursiva: nota + justificativa associadas na mesma box (exibida ao final)
+      const kJust = chaves.find(k => normalizarChave(k).includes('justificativa'));
+      const kDisc = chaves.find(k => {
+        const n = normalizarChave(k);
+        return n.includes('discursiva') && !n.includes('justificativa') && k !== kJust;
+      });
+      let boxDiscursiva = null;
+      let blocoNotaDisc = null;
+      if (kDisc) {
+        const dl = document.createElement('dl');
+        dl.className = 'lista-dados bloco-nota-disc';
+        const item = document.createElement('div');
+        item.className = 'item-dado item-destaque';
+        const dt = document.createElement('dt');
+        dt.textContent = 'Nota alcançada';
+        const dd = document.createElement('dd');
+        const v = String(dados[kDisc] ?? '').trim();
+        dd.textContent = v ? formatarValor(v) : '—';
+        item.append(dt, dd);
+        dl.appendChild(item);
+        blocoNotaDisc = dl;
+      }
+      if (kJust || kDisc) {
+        if (kJust) usadas.push(kJust);
+        if (kDisc) usadas.push(kDisc);
+
         const box = document.createElement('div');
         box.className = 'box-justificativa';
+
         const rotulo = document.createElement('div');
         rotulo.className = 'rotulo';
         rotulo.textContent = 'Justificativa';
-        const texto = document.createElement('div');
-        texto.className = 'texto';
-        const valor = String(dados[kJust] ?? '').trim();
-        texto.textContent = valor || '—';
-        box.append(rotulo, texto);
-        boxJustificativa = box;
+        box.appendChild(rotulo);
+
+        if (kJust) {
+          const texto = document.createElement('div');
+          texto.className = 'texto';
+          const valor = String(dados[kJust] ?? '').trim();
+          texto.textContent = valor || '—';
+          box.appendChild(texto);
+        }
+        if (kJust) boxDiscursiva = box;
       }
 
-      // 3) Demais campos
-      frag.appendChild(montarListaDados(dados, usadas));
+      // 4) Campos principais, na ordem definida: RA, total de acertos, porcentagem, erros, em branco
+      const ehPorc = n => n.includes('porcent') || n.includes('percent') || n.includes('%');
+      const ordem = [
+        n => n === 'ra' || n.startsWith('registroacademico'),
+        n => n.includes('acerto') && !ehPorc(n),
+        n => ehPorc(n),
+        n => n.includes('erro'),
+        n => n.includes('branco')
+      ];
+      const principais = {};
+      ordem.forEach(teste => {
+        const k = chaves.find(c => !usadas.includes(c) && teste(normalizarChave(c)));
+        if (k) { principais[k] = dados[k]; usadas.push(k); }
+      });
+      if (Object.keys(principais).length) frag.appendChild(montarListaDados(principais));
 
-      // 4) Justificativa ao final, depois de todos os outros campos
-      if (boxJustificativa) frag.appendChild(boxJustificativa);
+      // 5) Quaisquer outros campos da planilha que não foram citados acima
+      const outros = montarListaDados(dados, usadas);
+      if (outros.children.length) frag.appendChild(outros);
+
+      // 6) Bloco separado com o detalhamento da discursiva: nota + justificativa, ao final
+      if (blocoNotaDisc || boxDiscursiva) {
+        const secao = document.createElement('section');
+        secao.className = 'bloco-discursiva';
+        const tituloSecao = document.createElement('div');
+        tituloSecao.className = 'titulo-bloco';
+        tituloSecao.textContent = 'Detalhamento - Questão discursiva';
+        secao.appendChild(tituloSecao);
+        if (blocoNotaDisc) secao.appendChild(blocoNotaDisc);
+        if (boxDiscursiva) secao.appendChild(boxDiscursiva);
+        frag.appendChild(secao);
+      }
       return frag;
     }
 
@@ -505,7 +608,7 @@
         const dt = document.createElement('dt');
         dt.textContent = chave.replace(/_/g, ' ');
         const dd = document.createElement('dd');
-        dd.textContent = (valor === '' || valor == null) ? '—' : valor;
+        dd.textContent = (valor === '' || valor == null) ? '—' : formatarValor(valor);
         item.append(dt, dd);
         dl.appendChild(item);
       });
