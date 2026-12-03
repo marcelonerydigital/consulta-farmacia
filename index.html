@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Simulado Farmácia 2026.2</title>
+  <meta name="description" content="Simulado Farmácia 2026.2: consulte seu resultado informando RA e primeiro nome.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       IDENTIDADE VISUAL — ajuste apenas estas variáveis
+       ============================================================ */
+    :root {
+      --cor-primaria: #0b3d91;        /* azul institucional */
+      --cor-primaria-escura: #082c69;
+      --cor-secundaria: #f5a623;      /* destaque */
+      --cor-fundo: #f2f5fa;
+      --cor-card: #ffffff;
+      --cor-texto: #1f2937;
+      --cor-texto-suave: #6b7280;
+      --cor-borda: #d9e0ec;
+      --cor-sucesso: #15803d;
+      --cor-sucesso-fundo: #ecfdf3;
+      --cor-erro: #b91c1c;
+      --cor-erro-fundo: #fef2f2;
+      --cor-aviso: #92400e;
+      --cor-aviso-fundo: #fffbeb;
+      --raio: 14px;
+      --sombra: 0 8px 24px rgba(11, 61, 145, .10);
+      --fonte: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --largura: 760px;               /* largura máxima do conteúdo (celular/tablet) */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--fonte);
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Cabeçalho ---------- */
+    header {
+      background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-escura));
+      color: #fff;
+      border-bottom: 5px solid var(--cor-secundaria);
+      padding: 20px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+    }
+    .header-inner {
+      max-width: var(--largura);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: var(--cor-primaria);
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo svg { width: 100%; height: 100%; padding: 6px; }
+    .header-textos h1 { font-size: clamp(1.05rem, 2.5vw + .6rem, 1.6rem); font-weight: 600; line-height: 1.25; }
+    .header-textos p  { font-size: .9rem; opacity: .85; }
+
+    /* ---------- Conteúdo ---------- */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: var(--largura);
+      margin: 0 auto;
+      padding: 24px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-content: start;
+    }
+
+    .card {
+      background: var(--cor-card);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
+      padding: 24px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--cor-primaria);
+      margin-bottom: 12px;
+    }
+
+    /* Instruções */
+    .instrucoes { border-left: 5px solid var(--cor-secundaria); }
+    .instrucoes ol { padding-left: 20px; color: var(--cor-texto); }
+    .instrucoes li { margin-bottom: 6px; }
+    .instrucoes .nota { margin-top: 10px; font-size: .85rem; color: var(--cor-texto-suave); }
+
+    /* Formulário */
+    .campo { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: .9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 14px;
+      border: 1.5px solid var(--cor-borda);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--cor-texto);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--cor-primaria);
+      box-shadow: 0 0 0 4px rgba(11, 61, 145, .15);
+    }
+
+    .campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 16px; }
+    .botoes { display: flex; gap: 12px; margin-top: 8px; }
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      min-height: 48px;               /* área de toque confortável no celular/tablet */
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform .1s, background .2s, opacity .2s;
+    }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .65; cursor: not-allowed; }
+    .btn-buscar {
+      flex: 2;
+      background: var(--cor-primaria);
+      color: #fff;
+    }
+    .btn-buscar:hover:not(:disabled) { background: var(--cor-primaria-escura); }
+    .btn-limpar {
+      flex: 1;
+      background: transparent;
+      color: var(--cor-primaria);
+      border-color: var(--cor-primaria);
+    }
+    .btn-limpar:hover:not(:disabled) { background: rgba(11, 61, 145, .07); }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      margin-right: 8px;
+      vertical-align: -2px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: gira .7s linear infinite;
+    }
+    @keyframes gira { to { transform: rotate(360deg); } }
+
+    /* ---------- Box de resultados ---------- */
+    #resultado {
+      display: none;               /* oculta por padrão */
+      border-radius: var(--raio);
+      padding: 20px 24px;
+      box-shadow: var(--sombra);
+      border: 1.5px solid var(--cor-borda);
+      background: var(--cor-card);
+    }
+    #resultado.sucesso { border-color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+    #resultado.erro    { border-color: var(--cor-erro);    background: var(--cor-erro-fundo); }
+    #resultado.aviso   { border-color: var(--cor-secundaria); background: var(--cor-aviso-fundo); }
+
+    #resultado .titulo { font-weight: 600; margin-bottom: 10px; }
+    #resultado.sucesso .titulo { color: var(--cor-sucesso); }
+    #resultado.erro .titulo    { color: var(--cor-erro); }
+    #resultado.aviso .titulo   { color: var(--cor-aviso); }
+
+    .lista-dados { display: grid; gap: 0; }
+    /* Nome completo em destaque */
+    .nome-aluno {
+      font-size: clamp(1.15rem, 1.5vw + .9rem, 1.6rem);
+      font-weight: 700;
+      color: var(--cor-texto);
+      line-height: 1.3;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .ra-aluno {
+      font-size: .95rem;
+      color: var(--cor-texto-suave);
+      margin-bottom: 14px;
+    }
+    .ra-aluno strong { color: var(--cor-texto); font-weight: 600; }
+
+    /* Box própria da justificativa */
+    .box-justificativa {
+      background: #fff;
+      border: 1.5px solid var(--cor-secundaria);
+      border-left-width: 6px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+    }
+    .box-justificativa .rotulo {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--cor-aviso);
+      margin-bottom: 6px;
+    }
+    .box-justificativa .texto {
+      font-size: 1rem;
+      font-weight: 500;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+
+
+    /* Bloco separado: detalhamento da nota (questão discursiva) */
+    .bloco-discursiva {
+      margin-top: 28px;
+      padding: 16px;
+      background: rgba(255, 255, 255, .65);
+      border: 1px dashed var(--cor-sucesso);
+      border-radius: 12px;
+    }
+    .bloco-discursiva .titulo-bloco {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--cor-texto-suave);
+      margin-bottom: 12px;
+    }
+    .bloco-discursiva .bloco-nota-disc { margin-top: 0; }
+    .bloco-discursiva .titulo-bloco + .box-justificativa { margin-top: 0; }
+
+    /* Observação sobre a nota de ME (abaixo da box de Justificativa) */
+    .obs-me {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--cor-aviso-fundo);
+      border-left: 4px solid var(--cor-secundaria);
+      border-radius: 8px;
+      font-size: .9rem;
+      line-height: 1.5;
+      color: var(--cor-texto);
+      word-break: break-word;
+    }
+    .obs-me strong { font-weight: 600; }
+
+    .bloco-nota-disc { margin-top: 16px; }
+    .bloco-nota-disc + .box-justificativa { margin-top: 10px; }
+    #resultado .bloco-nota-disc { grid-template-columns: 1fr; }
+
+    /* Destaque para "Nota padronizada" */
+    .item-dado.item-destaque {
+      background: rgba(245, 166, 35, .18);
+      border: 1.5px solid var(--cor-secundaria);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 6px 0;
+    }
+    .item-dado.item-destaque dt {
+      color: var(--cor-aviso);
+      font-weight: 600;
+    }
+    .item-dado.item-destaque dd {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cor-texto);
+    }
+
+    /* Nota da discursiva: destaque mais discreto que a nota padronizada */
+    .bloco-nota-disc .item-dado.item-destaque {
+      background: rgba(245, 166, 35, .08);
+      border: 1px solid rgba(245, 166, 35, .45);
+      padding: 8px 12px;
+    }
+    .bloco-nota-disc .item-dado.item-destaque dt {
+      font-weight: 500;
+      color: var(--cor-texto-suave);
+    }
+    .bloco-nota-disc .item-dado.item-destaque dd {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .item-dado {
+      display: grid;
+      grid-template-columns: minmax(120px, 38%) 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    .item-dado:not(.item-destaque):last-child { border-bottom: none; }
+    .item-dado dt {
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--cor-texto-suave);
+      word-break: break-word;
+    }
+    .item-dado dd {
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    footer {
+      text-align: center;
+      font-size: .8rem;
+      color: var(--cor-texto-suave);
+      padding: 20px 16px;
+    }
+
+    /* ---------- Responsividade ---------- */
+
+    /* Smartphone */
+    @media (max-width: 599px) {
+      .logo { width: 52px; height: 52px; }
+      .card { padding: 18px; }
+      .botoes { flex-direction: column-reverse; }
+      .item-dado { grid-template-columns: 1fr; gap: 2px; }
+    }
+
+    /* Tablet: campos lado a lado, conteúdo um pouco mais largo */
+    @media (min-width: 600px) {
+      :root { --largura: 820px; }
+      .campos { grid-template-columns: 1fr 1fr; }
+      .card { padding: 28px; }
+      .logo { width: 72px; height: 72px; }
+    }
+
+    /* PC / telas grandes: instruções e formulário em duas colunas */
+    @media (min-width: 992px) {
+      :root { --largura: 1040px; }
+      main {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 24px;
+        padding-top: 36px;
+      }
+      .instrucoes { align-self: stretch; }
+      .campos { grid-template-columns: minmax(0, 1fr); }  /* campos empilhados dentro da coluna do formulário */
+      #resultado { grid-column: 1 / -1; }                 /* resultado ocupa toda a largura, com os dados em coluna única, na ordem definida */
+    }
+
+    /* Telas muito largas */
+    @media (min-width: 1400px) {
+      :root { --largura: 1180px; }
+    }
+
+    /* Celular deitado (altura pequena) */
+    @media (max-height: 480px) and (orientation: landscape) {
+      header { padding-top: 10px; padding-bottom: 10px; }
+      .logo { width: 44px; height: 44px; }
+      main { padding-top: 16px; }
+    }
+
+    /* Respeita preferência por menos animação */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ CABEÇALHO INSTITUCIONAL ============ -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCAEAAQADASIAAhEBAxEB/8QAHQAAAgEFAQEAAAAAAAAAAAAAAAEIAgQFBgcDCf/EAEUQAAEDAwIEAwYEBQEGAwkAAAECAwQABREGIRITMUEHIlEIFDJhcYEjQpGhFVJiscEzFiVDcqLRJIKSFxhTk7LS4fDx/8QAGAEBAQEBAQAAAAAAAAAAAAAAAAEDAgT/xAAsEQACAgEDAgQFBQEAAAAAAAAAAQIRAxIhMRNBMkJRoWGBkbHwBHHB0eEi/9oADAMBAAIRAxEAPwCeVFFFAFI06pqAKKKVAOg0qDQgqKKKFFRRmlQBSp0qgFRRXlIfZiR3JEh1tmO0CpbrqglKQO5J2FUHoTQAT0BP0rhHiL7TVj0yVQ7ChFymqcDIkLyGEr4eI4GxXhO/YdBUWNc+PupdZOPIk3uSxHkuKaQ0w6Wmm2EjzKCU4BK+mST8jXEppA+gtz1ZYLMniuN8tsUHYc6UhJJ9MZzWIV4q6GS4+2dXWQKjjLuZiAEfU9M/LNfLiRq6Y6olDiY6pBLbfCCgssjsk9OI9zvmrJN3clFlTQWHMHkMbgMJ/nG2Cds5rPqP0OtJ9brXqWzXxlp62XaBMbeH4ZYkIVx/QZzWUOUnBBB9DXyGj3Z1DokIkOtpzhMsZLrqvRJIJSf0rpGjPaQ15oVbQiXl6dE4iDb7mtUoHbpgniQfooVVlvlBxPpgDTFR+8Kvar01rkR4F/SjT97c8o5q8xXj/Q4fhJ9FfqakB061qmnwclVFLNFUDooooApGjOKVKAqVOigL2iiiqBGlVRqk1AI0qqpUQAUU80jVAqRp0qAWKKZpVAFLBpgZrkGr/Ea8SdRP6fsURDMGO0p2ddHTu23j8g7E7gHc7E9qEbovtb+K/wDCbi1aLFHTLllzhkyTgtxkj4sDIClD64z61HHX+spk633K63+7vSWWH1BiMmTlC1J2A4NkpAJx07dh19NfXxXhraJsi5KzPvCkiJFweJDaQdyBv5lZPCNzjc9hGG/6xXqNlhp9zjjIWC0hbeOUBkkYHqo59T3rGct9K5Kk61PgzN61QqdNcQHYq1JQVngcUtAcVtkqzkqx3AyfXFavJhsymi+G3UtKASFK2ynIBPf9M1kLRa37rdG+SClHApbYDXFx8Iz3wMeucV7SX2HW3GIcfnRiClEktpDr5BPGSE7Y4lHfvwp9M1hqalSNow1RtmA/hyebiOcIWOAY82x6gjqCcgferty3NNAB9kIJc5brfG2FNkdAgknCB3NdU8P/AAV1Zq2Oyq1WqS7GUo85zHCggdAVnCTuT3PTpXQ//dK1qgRFqixVrYKnCESkJ82NkjfoK0bb4QjBLlkYVtFwuFQbcK1BlxxptCgodi0nYg/OvNdvCCEucTK0Ocp5ASoyHEn4V4VsCBjoe9dZ1N4OX/RLjP8AH7Q8y2HS4t99GUOfIKz5vsa06VbUm3lphxSVy5XCmOs4/D6g5wSMYG+f1rhunR2opmvpQIzx4kNxiCpKy4riXxjqCDunI3wcj51JPwD9qRej3GNOarlPS9N7IZmLQS5AB6fNTXqOqeoyNqjbKK2X5AQW2Hmn0fhYLj6VDYkKxuO57Yq2ajhK1nim8PMdSlQb2IG48vbBG6fuOlWLrc5lE+wsaSzLjtSI7rb0d5IW262oKStJGQoEbEEb5r2qF3sl+NSbZIY0DfJChCkr/wB1yHjgMuq35OenCvqn0Vt0VU0ehr0xlasxaHmilTArogqKdKqBGlTNKuQX1FFFdARpVVVFQDNU06VUDzRRig0AqpNVVSagCiiigPOQsNx3VEgYSdz2NRq1zqK36VtU6e5cX1R7k60+FIAVzWkOAKdO/wCbDnCn0AGPTtmt7mlkQbe5Kjxo0pSzKcdJyhhKFKUobjHw4yfX1r5ueNfiPN1jqGTGhyT/AAdqYuM01y+XxBAGDj+XBGPl965eTSqjywoXu+EWHiV4rSvETxBud8mRFLiKQpuIjmhK444soUk9ARgfv61qMS2PXmbzX3W2TJcU464AENgq3O/QDAz/AGq+g2PkWpd8eZeehMvJafTGRlxClHCE77AqVgDPzxnBrV/ERy52+/TNLx3MRo7wSuOwSoc4pBUknqrhJKc/I9KxjG/B9TRyb8f0NgcuqrgYGnLc6lphxZ96uJzl5vJ3A7I4eiRuSald7LvhNE1ncH9VXy1NLsVuT7pDiuI/DddSQPh6FKEjfOcqVvnFco9nXwXna/vaIJDkW2w+S9dbi2oEobABbjI7cxRBUc/D1PQA/R2zWeBp61Q7Va4rcS3w2w0ww2PKhI/v6knckkmkMau+xXN1T5LxCEMtoabQlDSBwpQgYSkegA2FPJzSorcyPGZEj3GK5FlsNSIzowtp5AWhQ+YO1Rg8Y/ZnY4ZN+0kgpVup6GQVcpPco3yU/Lt8xUpaYUUnI61JRUluVNrg+VlxsK0ui3paW3c0ulwS9wScHIz3JJ+m3zrV3k+7SXUtpddXEdUqStmT+bHxJz367n5ipl+0b4WJiyXL5CeMWFJ6pZR/prxlSfKCQD1H1IqH94trLkdPIthDEQ5fdX+GpaTthI7Dvk9x0ryNaXTPSmpKzDMXF9sxl+8SGXUBstlY6bkgpUPQ7jP+K+nvgR4jK8TvDq3XWQtKrtGJiXAAY/GQB58duNJCvqT6V8xWGEwyUEqZ5yk8KvjbDYJO49AR1Hqakv7H2uDp/wAQntOSFBuLqGL5EBWUF9sFSFJPzTxp+tawlTMZLYneDTzVGc1VXoMwzk0UYoqgVKg0VyC+oooroBVPeqqoqADRSJooB0qeKKAVI06WKAVFGKMVAaF4p+F8XxPs6Ia7g9bZbQUlEppHH5FY4kKTkZBwO9RJR7Jmp7mNSx3JzsfU9lUFWxL0fMK4sk5StuQT5FnCgU4BSeHOxyJ5betJSkoSpSlBKUgqJJ2AHeuXCLd0dKTSohN4636BprQ+jYUfSjmnWLPxXZ+0PNBKl3IBTUdBOTzcL5jxcycobyTvio0+GGh7nqq+22JbB77qW/LK2nn055aVbuvr9EJAVv38xHVNSk154Naq9o7V8/Vltvdqiafhy3bXFYmJdPMQ2Albw4BhQJKk8Jx8PzNd08GvAqxeEESQ+w8q5ahnJCJd0eQEFSR0bbQPgbGBtkk4GTsAK91RO9m2eH2grV4b6Ug6etCPwIw4nXlABcl0/G6v+pR/QYHQVs+KqoqkKaRp0sUAUfainQGJ1PZ0X2wzYRA5ikFTainPCsbjb9vvUAfEmwM29qe1LuMU804bjROFIc69UgqWo/LpX0VB3qL/AIj6NuSJ98bs2noDnPKke9rkho8JO+QlBUfoDvXn/URumjbDKrTIL3FxbUKDMSksOhLjS1rPEVKSccJT2OCNvvWf0PeVab1vYrq2OS5BnMP+U5SoIUOJafkcKyPnS1NYZVpcuNueQhUyNJ4nHAkhtIWCkJ36HKMjO5qwgcvltcoFDDeEBKgMtqIyVD1STkfepfdCux9d/Kd0nKDukjuO1PpWA0ROXctFabmOf6j9tjOK+paTms7XpMSqlQKeKoKaKZpVAX1FFFUCqk1XVNQC9aYFLNUuoDrS2ySAtJTkdRmgMdcdRWy1MrdlS20IR182T9gNzWsOeLWnW1pSp9xAPRSmVY/fFc31noy9tS30SJMx5sklpTbnJa4e2OHzfXJG9cpu2kTFkKalx43NACiVtl1Rz0yVlVYSlPtsd3jjzbJFXHxv0rCSrN5YCh0ASj/K65zePabjtrKYUuMABniWprB9OnFXJTpu9MLcVCeQ0kEpHuzDaT9sJFY2+aWv8eIFT7k+4V58vOOf0z/isJTldOR6Yxi1agdBc9qC5cs8d5hJcUrbktcXCP8A5dYW4+0xqRxxSYeo0ISO/uijj/orlAtMdBSXnpHOJwEhR3NY+W83HfUyuCjgBwVFaio/ftXWiT31M4eZJ1oR0ed7RmtTgp1qpnPX/dy8fbyVh5ftCa0ktOx3vEFa2HkqQ4k25wBSSMEbJ7itBughQcYcK1H4kZV5c9s1j3pKWUDDwBI8oUelcyWnmTO4Tc91FHQrF47ao09bWrZa9a+52+Pxcphq2uEJyoqPVOdySd/WsgfaS12gBQ8QHTv0NpV/9lcWalF11a+eSypW4QRnb0zWSg22FPScyn+LPUp6Vy6j5mdpSflR1xr2oNatKAOuS7k/msw2/VFZuH7VeqW1Dn6pgLTn/iWkf4SP71xVOl0rfaCJQ5Z2wCQTXs5pZ9hh15l2a642o/gtKJXgdSBnp86mtdpsuiXeCJDRPa0u68BN1006emJMJxrP6OCswx7WV2Z4A9adNTeIDPu1xW0f+riqL0u3zmI/Aq4yOMYHKUCVJ2zggjqNs1hEMKkSkxpCULOSCvlJUT+1aQc3xMynpj4oE1GvbBtUXBu+jbvGQNi5DksyEj7HhNdO0R44aJ18ppq2XUsy3SAmNObLLhJ7DOxP0NfOEMx4k1LMYrKiASG9gP02/apDeAvhZL1feW7g8hbVlgrCnX1JAUpYIIbSU4BJ7kjYfatoyn+5hcJK0qJu/Cd65fryTYGbjIF0ut4jpUcqYtynx22zyUkj9R1rqWQtfbc9K4zrLWmpID14kWNvTb0GGVZXMuDjLmRkH4UkZBzt9K0mrXBzF0QT164wValXELrVlM1ghtfGXZKyXSlRLnmOE53PXIFaXCWXVN8aQFhGW8dAz5soUf5sb/b5Vn9Q3V+WuVJeVHbuD8w8cgHLTbYbJ5YKtyVFZJ26AVjY8Vsxoio6FJaeJWlKx5y8lI4ifkoE4rDjY1+J9TfDVCkeHOkUrOVC1RQT6/hJraKxOmIardpmyQ1fFGgx2j9UtpH+KytepGBVRSzTqgVKqsVTUBfUUUVWQXSg06VQpTTAoNGaAw2p2kO29JUB5VY3+YrlGodIP3l1l1rkgJRwq4iVE+nwg11DWLVyNpU9bOUp1nzKQ4opBHrkA9K4TqKVqZBTKmXBltAICCltS+HPpxKOP0rHJSlbOlWmv4NkhaZmwWQ2mFKWvYlbENZ3HoSB/asDqjRsqdFVmHMjDfJLTbQJ9TlQzWqPq1LMcVzdTTmkdigtpGP/AE1g73ab2lvmM6nujwUeEHnoG+M46CvO5JO6Xv8A0bQWpUm/ov7MDe9ENtOJzKcDiDvwBCj+yjWqKscSO8oOKlPIHmIDWM/esjOfvzSg2bzeVkbFIkqH9q16Sm9S3SpN1u6Cdt5S8n9TVc3zaL0r2afsYy4WBC0FZ5hSSQEqB3rXLvZ3JS0f+HdSpI25bKsf26VtEpq8RU8Tl1u3GSCEGQv/AL1Yv32/RgSX5pHD5VLlubH1O+9TqyfmQ6KT2izTm9NS8LUlx4Ok9VNED+1ejdjvcZPG2kuj5JI/xWUkaivz6FpF0k4QQFcl5eR8jvV9HN7UMLvVwCQf/jOHP6GpKb7tfQ1hD0T+pgENamQ+nFvWpSfhGen61lobWtlOOONWWepboCXFs44lp9Mg5rLp9/Q6hs3e4c1xJWEl9eeEYydz6kVdOQ79wNFq7TFjgKlhMk5A/LjrknI6VnrXw9zTQ16+xhLkvVrSHG51lvEZpaUpUFsOK++d9z698VrEqWVOKRypEd5OAOY0pP1zkVv8lnUcdsBd1nkAAqbdc+fbI3q0f1HcG1JEmQtwJyMuISr7HatMd+Wvcwypea/Y0S3e9tXBpzhcUyVJ4lgdd8mvpz4ERGo3hZY3G04VLC5KtsElSiB+yRXzsgzI98uAQIq2XOJKSYyuSolRwBgZB/SvpF4S6PnaI0Nb7TPmOyXUZcSlxXEWEqAPL4sDODn9a9WO73PPKq2ZntWX9jSWmbxfpJxHtkVyUvfGeFOQPucD718nJfiAm9zpzi/fI8l95TyVfxFxKEFRJJ4Ttnepde3N4uiyadhaCtkgi5XFSZc9KFY4Y4zwIJ9VKHFj0T86g3ag3JQkSUrDryw2la1gtpz3PfarkZYIz3MRdW4yFuOP8xagpb3lQhSjssnvkEfbA2rePDvTb+qPEDTVoQFKM+ay0+4pA8xSs8SsDonlnb6VocKC7cABxOPNLZWCXvI00pKDg/1EJScfPHzqVvsd6Xdveu7nqiSnij2yN+GvhwFPvJCRgdgEhZ+4rKKtpHTe1k3Dj8ownsPQUCnQK9JiOiiiugFKnSqAvaKKKAKKKKgKaRqrFKqClbaXm1tr+FYKT9DXEdcRPdIs2M/lSo2FJA6qTnf/AL13AbVoniNpx64R03GEnieZHC6jbzp7Hf0/tWWWGtHeOehkablNcjZ4FhTY6egHb/8AlZO3n36KyG1OupSFDkkJHBkjzZPb/Nedwtpje/uBlxTMLDzqCnCkJJIPlO6gCk9P8VhrXcJd2uzkWzRVe8IimWG3/IC1gFJH12ArwZ8Dapdj2/p8yjK33PSdp+XGvi323nFxVjiSpw4ShOMFO3fJ4tx8qwsyLzJam0yH3CFlYUrdScnOM47du3avNfiGmSzcVuW+TxQ2wJRQc8kFQTkpJ23wP1rESLrqGbYHNQ261OO2suFpJSCXlBIypWAM8IP7151hyebY9TzY34TZ2rcJcBbsQMznsHKsIH7dc/Q1iJelk3JgKfYIbbTxrUhaOD5jiPcH17VgbX4hOzbTOmQrU++zb2gp4tpACATjf133PToTXqL1qO92VN1ttpCYLiy1l9RUX8DzYB/KO5Pf1rN4Mqd8Giz43stxjRduhSg8uOlLKstqLjg7jYgp2P8AcVS2tXuCUSBHYLXClSI4PCScYKV43z6frWuM6wuFsu67U5Y1puTywpDA86V+nD24epz0rw/28u5uUy2/wAv3EuqUtt5PMU3kAeXbCU9DtXXQyvnf5nPXxrj7Gwzos6QqIzFZbLanQXHJCwRyhgnbfqdt+vb1q3uYi26c6+hxT0tYIShSsEpGAlIHfHQnGSKw901TeLG+xDuMNbTjzaVpDRCwoegPyO2O1YhuVLuN+VAYs0l+cgkLbWTxIPz/AJRWuPDKrfBnPNG6XJsw99nuRoj7jYYc876uZ5gOw+VY/WUKHBQpaVq4W2vLgbFR6b/5rBJ1SmA++iZGeaKHy2W2hnzA7pz6k1ruqb9Pul1LEtpccZTltwYUgHpn5kV6YYmmeaeZNHTvZs0LI1f4pWtS21KgxFCU8ojbgSck/foPrX0H17rm2eHukrtqW8upREgMqc4OIJU8vHlaTnqpR2A/7VzLwE0La/B/w1cv18lx4j81hEuXKkLCER2MAoSVHpsQT8yB2qE3tJ+O8nx51RHg2Zt+PpW0uLENpWeOSs7GQtPbIGEj8oO+5Nexf8q2ePxOjmuu9W3Pxd13ctR3LCLjcHeLgC+FLSAMJQnJ6JSAPtVuI7gSCZKVmMge78tvIKgrzEYGCdhue1eEaJ7qCy5Dc5+QFKBzgdhw4zk/XpWz2SO+qO6HG5ZSIijgJShJKlBKRnqQT6dTsNs1jJ27NFsqLyLEWwwjjakLUJBUgSV74LQJIb7KOR+qRX0h8B9A/wDs+8ObdCfZ5dzm/wDjJgPxJWoDhQf+VASn65qMvs1+FjOtNZLvs6MBabI6l4pWePnP7ctBUeuOHjPrt61OU5JOd61xR7mc32FToorU4FTp0jVAUs0UVAXtFFFAFFFFAI0s06RFUCpONtvNLacQFtuJKVJPQg9RTx+lHSoCN3iVoS86YlO3GI67ItXMDiVIVwlIzlTa+2+/UYOc9dq4hfnX4cZp6A4V2tSTHS4MoU0ONLnJcxunCk7D0UrGxAE/nEIdbW24hK21jCkqGQR6EVyPWPgNbbsZErT76bXLeTwuMLTxxnh/KU9h+uO2K888PdG8cvaRFa/f7peY1XbZDkiBNSY0gLVlxGRgsOk9cZ8iz0ONyk7WWhlwrwuLZrk86lMW3ciGpDqmylxtaiopAOylJUlXr1HY1ueoPDDVegHZTn8JdXb5CC3IaCS/EeT6ZGSPlxbj17VyK4Wd6PK94gLdZ4FBxDLh/FZI6cKuix8+uDgjrnz9JtOPub9ZJqXsDl3l6duF+gsOBTklt2O6vAHNVwFTLp/qOFIJ77Hqaz2m5FruEAouwS/AtkKLGhx1HyJK2gta8d1FSjvWlXZtc1tMmMD7+2cuM4xxDOcp9cEZxXnZ7rFt7E1K0haXWkhKScFJST/YED7VJYnKFdyRzqM77F25dW7Te2jGc441rkOOMZPEUoUySpGT1HEAcdiav7Ew1KXJcukhSQ5hySpCuH3l89UKV1DaAQMDqc/KtAEphtKpC3AApSlkE9Bkdf8A0j9TVu9d1ymlPPrMeEjytoJ8znqT9ep7711LC9KS5JHOtVvg2du6phXZDkDzRIb7rkULJUlOUhI+2QVfp3NX01cK3WKSh2Q6brNWFltCyOHuVrx8SuwHQdB0rQTMUkodQ6GW07pBI5ij8h2+9Z2Bo3V98gvXhFqdgWdByu83ZYiQ2/nzXcBR+SAonsK76LbVEWZJOy7k3NFvt7a5bqUP8S3GG0HzBa+rij222B67bep2/wAOfD62Pw06/wDESaq0eHEV0LC3wS/enRslhhPxLScYUodRxAdVEc5jak0XozikR2Va41MDlt2aypm0RlfzBpRDso+nHwI9UqrV9R6j1J4hXo3DU93flyAMJMpXC1HT/IhAHC0kdkpAArWMFDeRnKblsjpfj17SV/8AHS4Czw4qrdo+M9zIlubxzHinZLjxGxUBnCB5U52yRmueQLMthIbVDlIuHBzEkK4Q2P5ldwKcKzsBsJW2xwqBKJiirCsfyD8x+fSsvHtPuranBFZe4WQAUScguL6ce/nOPyjYd64lLUEtKK4lsdStCvdZZY92U+StYRxk7cSjnOD0HdXb1roWgPDWfrnUsex2pgmQrgC3HXS4I7bfxLWRsAFH/p4R138NB6KuWtr8xZ7Ta0SZqglPmdKwlKPiW4roE8R6+iSB2z9BvC3wutXhdYRChBL1wkBKps3g4VPrHYD8qAScJ+ZJ3NdQhq5JJ0ZnRWj7boLTMCw2pGI0VO7ihhbyz8TivmT+mw7VsFFFeijEKZpYoqgM0UYp4oBUs0zSNQF7RRRVAUUUVAFI06Rq0CkminSxQCp5pUGpQDiI74rA3jRWnNQpULpYrdK4upcjpyfuMGs7iqHnm4zK3n3UNMtjiW44oJSkepJ2FQEM/Gnwoteh58mUzbri3AmOqVGXDDa2Wh/JhXmBHoTv2qL+om3GVlbVwnBkfFmK3kfvX0I154u6HvC2dJtSTcp9webbQplALTSlHyqKz1zg4xnP0qKviPoCEJLjj7wbaZ4lqaHxqAxk9O2QAP8A84ycd9mcuauqIuzb0OJTQeeedzhI4ED+1bJ4UXuw6c1gxdtd29+76fZbd4rY23zFvuFJCE/EkJ82Dknt0NZ686YiRHJfIhchMcDiVxoc43FHygbZWnGScbZ+1a89p5EN9lqSW23G0gqbkNlBKlDi3Uk46EVVJI6UX6HUL17TvImBvw28PtMaSQDhMp6G3Lmn/wAyxwp+wP1rlWprvqnX9yRcdYXu53N0dH5jhWlof0pzwpHySBV+3ZkJUkoTy0qPCC5hbaiT0CzjA/8A3NXjFvaYXwlhkvJPKbS5lbbq+5SrZKQDXMsl8GkY+prcOwNJcCWWm7iSfKUqU2M+mTji/T71nIrBWENrWXHAeFMeUn8Pj/p3xhOOqifpWYSjIwyEOoSlSWWZQ4wD1W4DsnAOcda2bSnhnqDXktMKy22bJ5aA2AtsEMN/NZwlBV88YFcVfJpwam3EJBSyqSy043wDP4o5CdyQevmVsAOEV1jwq8E9R+JMxDjEVuJbg5xPz5Efhba7BKf51JH5U7cXXpmpAeF/sm22wuouOrnmp0jCSm3xlKDCCOgWrOV47AYHUkntJCJEjwIrMWIw1HjMpCG2WkhKEJHQADYCtI4/Uzc/Q1jw/wDDmw+Gtm/h1ljcKl4MiU4BzZCh3UR2HYDYfXJra+1OitkjMVFOiqBYp0UUAUjRRigFRTNKoC8p0qKAKKKKoCiiigEaVM0sUAqAKdYjU18Rp+0vSuELkEFDDZ/4jmCQP2z9qjIYjXXiFatCQUuzFpclOrQ22xxhO6jgFROyR1+ZxtUH/Fjx4u+spDKffQm3vyFkRm1OBtLDZ6EADJUQcnfbh7dV43+I8mbPfciT1vLUti6x5AdSgOISnhWAfiVgkJGMJ+LHFjiPJPCGHHu3ifbBdADb4jq5ziVrUtJSN0IPy41JyfrXFkab2JOeE/hX/B4TWqtYpbVqGQr3qJFk8YTDLmAhajuS6cpATvjOBuVEYvX+pkOyV25CJ/J96SlTAJf5TTI4gCrccRUVfh5KRsVZNZDWeujNWgFiKpx59J3k4fcSQVq4Cf8ASBSlPnPCQnpuTUf73q3kMsNnmIbS2682whZ5COJZCeAdVdSeJR3ztWMpt7I2xxilbCc5HuCWwjkF+RJdkSWeLhfAB3CnT5UjAJAG44vpjAKeTHaUtoOtc5XC22pPMQlA/NxnJ9fhGOlY263x51hTillcZlsMo40hQQB1CdgAfp69a0qXqaSvj91QGQcZ4hk47DHT+9FjbOnNLg6VDX/EJbca2RXjJe8jMdhBfJB7hOCriO/QZrtGkPZc13qZCFTrW3ZYS9gbkrBQjvwtglfEe+wqJ1m1Xd7Rc41whz5Uaew4FtymHShbZHcEYx6bVP72c/axb1eYmmtcPtNXlYSmPdfKhuQo4AQ6BslZ7K2Cu4B66LGlyca2zedG+yho3TZbdursi9vJAy27+ExkdBwAlRSOwKsV3CBb4dpiIiQIjESKj4WY7YbQPsNquDRWiSRy22FFFFdEDFGKYooBUUEUVAFFFFAFFKigCjFFFAXlKqqWaAKVFFAFFFFUBSNOioCmuM+M93cCX2kvMNNwW0vcT44m/L53AtP5hw8ICPzqUhPQqrs+Kj/r1D1yvF6iMrajyXpJYZcko4mHHFAtpWTkYLYW64Qe7SPSuWCCniMXGrpIKy+mQ07ksSzzZcTCQoodV8KUlTijgbA+nQa54darTp7WjSlr5bUiO7G4gnO+ygD9eHFb94j2Nb0kLKXUxnwqTHTKKisMLbTiS66PiLikEhKttx67ax4R6As+v/FyxaXvM923xLiHktSEEBfN5SlNcI6AlQGB36d64W+xKLjUmqi4XRELISpSFqShOeYsA5Jz0SAQABtkVrtrim6PNqlKKm+hwdyBWR8VvD3UfhtqmRp29tHnhQDUpIJRIaPR1B7g7/MHIO4rPrsMO3222uRXm0gNc5SQfMoDAwT65pJaVYT3UfU1m7wHJUOFb4p4nZclDLaBsONSgkDP3FWOsfCjVGhpz1svdseiSmVcRadRjiHQKQr86TvuCRWZhT0r1lpaIRlf8UjbZ6DnI7V9WdcaFsfiHZn7TfoaX45Ki24NnWF9ltq6pUP0PfNMSdGk3vsfFd5tyM8WlIHEMdUncdaydmW41LHMCtsFSvXpgDviui+KXh+1ovxAvVmW42+q3yBHLjY8qzgFJwPhyCB8jkdq0hH40gHZAUVJAWr4cDJz8q6k6Rwt2fTn2ZvFB3xH0Alm5SQ9fbKpMaQsnzPN4/DdPqSAUk9ynPeu0VBX2IZrzGubpE5qQzNty1rQepKFIUn7jiVn71Os7GuoO0VhiiinXRBUU6VSwGKKDRVAUqdFQCpU6KAWaVOiqC8oqrFLFQllNFVUqFFRRijFUBRRRQBXBPFzi01f7hM95MWNdYisuONlxniLa21cSeoIBJyDXe60/wASNIDV+nXWGciexlyOpPUnGFI/8w2+uK5kttgQ98T7Exe3ZNwZRCQmRJmOOiNcCgORoiE8LCQRgYWeYkdCCdt81wR7SkpEhmc28ozmVMOiTFKiQ86oLCwoIHCUjG2djUjJDxtr6o0owG1OB+M/zoB4sPJCVZAwdnADkHICx9tMv62L4SpxTz0iTHbQqTc3AzHTKYPD8KQEr4hk7jOB86w1Uaab4MxefH+Pr/QUzTPiFp5qdqFhDqLZeYraeYiQkbFbYOUE9ynY53SKjg4bpJtMZp2O+HIyeAKbIUFDoNwf710ecGJLqnGggsurLyFqHIix3weEpITnjBPqcH71ilzUhp1bXGmO0VFTqeBCmDjB93RnABJO+5+9da7W5w4OznumYt0hawtFynRHUswpzLry3MAgBaTgDqTt0qbPiN7Yj1wjuwdE25cLnOqa/is8grSkAlSm2hkAj1UTg9qi49IS8G+ANtrd4gyhrz8hBxlakgElZ9c/L1qydJWw6qI2OWB7owGnMOHO58m6jk7np0+dTqVwXQ2Y2ZLeuDvOkSXJkmUwpx1xSwVlfGVcSlE9TknJ33pNQ2pCVqxgvNNrHHH4QSFjp6JHc9+lXLkFsPcDZafdQkRm2pbQSoLPxEAHhAT6qNbNozSF11XfY1nskWeZEopS2hC+akpQMBalHonJKsnAAAx1rhvUzRRUSRXsX6UdF21BqFSgthhn3RCi3j8RxXEcH/lSM/8AMKmHWseHOh4vh3pGDYYrnOUyON+QRgvOn4lY9NgAPQCtox3r0wVKjJu2KnRRVIKinTxVBTRTxRQCooxTxQFNFPFPFQFNI1VRiqC9op4pYqEFilw1ViigKSKWKrooUoxSr0xSxVBRRVRFU4qA5V4qeD7Ot0ruNsdbi3oJwoOZ5MjA6Kx0ONuIdR16AiG2tbFe9K3RyFqG3Soziyk5lKwlZTslxtQ8q1DbcZyAO+1fR2sNqlOn3bS8xqYW1VrWPxG7jwcsj6K/xXEoJ7nSk0fMp6Q2QsrQiRzEpQ62kcppzB+IYx5vUY/xWNkTkrCFqdU+4yCG3wTwsjPRYKf3qU3iB4P+Gmrkuv6JQttbbxYkLt7qlMc7bCQlYIzvvw/Koka90q7pm8SYpkuOlhzl8ah03x61n0h1aPCRdDxu4ddSp3/VlMrUrmf0pTtWMTcOJe7TKsJ4EH/T5Y+ieqvrmreNEXJVIJdTxt4I49+IdMjvW0WTQDup9B3K8269oi3iDK5Bt7yAEvAp4khK+oJ3xnbbtVWNcHPV2stI0pBS3zVqSwhJQGXAlwYyMhO4x1GTU4/ZClaVnaSuP8MtTMHU8V3lXNXHxreSSS2tJ7IOCOEbAp77V84bPeHYT60FSw7haFj824wQc/5qY/sdSJUzxOuEhh1RjLtj3PxghfnRwkkf1GiWmVHV6lZOWiiitjkWKKeKeKoFRTxRigKaKqxRigKcUU8UYoCmiqsUYoBYoxTNKgL2iigVySgoxRRmqCmiiihQooooBVrms9b2bQdocud5kctoZ4G0DK3D6Af5O1bF3qMXjpaXtetXFlh5XOiuqaUyo4ASkkAD0Bxv86jdBKzlHib7Zl5ufMi6aK7YyeIJ5KQXiCggZWr+og+UDpXBV601RrW9tRjLkTrhOktNMskla3VpGEp3yDuST+p6V6618GtZWse8Wu2OTeJXCoIwFNnp0PX7dMV2T2b9EWjwzaXqnV81j/aBxPCxHWc+5oIyrA3wojJKv5c9sk8qnyziSkSP0HpaD4daRtlrefDzlsRz5jqtzIkq8ylb9uInHyA6YqJviZHauM+4T1jmLcUpXwZyoqJzgV2nV/i/pq4suoiXNC3CSnIQsjJ+eN+v+KjtrG5LnBLsVZcZWo4WkHzHofv8vmPWkpRfDCjPZNbHL0kwbtJ5pPLcRhRHf5GvQXeTAt7phFZUkhZbQrAWU54SfXGT+teFygyWG1yVpKTnhxkEn54696xsV8IcGSQoH4elZRuLtm89Mo0haL0dqXxM1P7vZLRLnzZC+PgjNlQT81HokfMkCvqJ7PXgc14Oabd97dRIv9wCTKcQcoZQN0tIPfHdXcgdgK5J7MvjnaLBpqJpm/R49vipJEe5MMhKVZ34XuEdQSfPv8/Wpdx32prCH4rqH2HBxIdaUFpUPUEbGtlvuZrYqpijFGK6A6KKKoCiiigCiiigCjFFFAFFFFALFPFFFAXNGRSoNQg80iaWaeaFCjFLNImgHSzRxVjLxfYllaQqQol1zIbaT1Xj+w+dAUX2+RrJGKnXE+8LBDTR6rVj9hUWtYO60XeJV0tohyXpCy45GadDas4wSkKwpOQBnAz/AFV3ZN5guvzZV4YU82o8XCgcRSOwA61apsem9VxSWA5HzsG1qByewwobd64avZhN3syHmq9e67taFJmaRuxSchQQ2FpPr9iO3TurjOK5LP1fqG+ynGXbfKgIUd1yGlOKHy4R1+53+wAnZqbwtmweP+GTgjbIQFFJ6nB8qhgda41qG0XKDJcRMnOOKTseCao4P0OawkoJ7/ybxeRrb+CPDFjZdRlb+pJzx7Msojtj6Dc/vV9aIurLRKQ7aoM8xM4ciz1cxt1OehSRW9z0OHmcc6a3vty321E/qitYmLabWQu9XIEd1cskH9KuqL2pfnyOGprff8+Zkr3pCDdYr9watbtnfQkFdqmFRYXgbll/8pz+Vf61z5vTkK4Q3fdm1cXGUq5pwpKh2zWYlSHltulrUF0UhI3Qoowr9awCm5xaWpqa8kE/EpbX9gKilo77F0ue9O/2/wBM/YbPOgFLaZADJxlCT6V0/T+o5+no4S1eEQWU7jincrh+YwciuFrYvZLbTlwlKS4cANj/ALCvNGm5KU+8PMSHEE4BdUU59anWR2sL9Pz3Jg6F9o6TZ7iyi7amN3txcCVtFPNcCe5SrAJI6/OpZWK+2/UtsYuVrkpkw3h5VpBBB7gg7gj0NfKC23uLZ1htMZlLg6LQvJz9ak54MeOKdJEMvRnJNrfShMjgXjlY/wCKM7E4JBGRnHWtoTsylCialFYyy3+36itcW522QmRCkp423BtkfMHoR0xV/wA1PrW1nB6UV580UucKA9aK8ecPWjnD1oD2orx5opc750B70s14F4UucKgLjipZq35vzpc6gMnSozRxCqQVI0ZozmhRUUUUAVoXiQh8NxXxEbkMJBSSsHynP8w3TtW+1StKVoUlQCknYgjINRq0ERyj6otZdMd16dAcBx5kpktfocEfaskWPfWlKh3ezupJA8sp2Ks49Uqymuo3Tw503dHi+u3BiT150VZaV+g2/atbung6zNbUiPfJCEnYB+MhzA9Mp4T3rGXUXh3NIrG/Ecp1DIvrcdTLMtx5GMEIuLDievzwcb1zK6W+YnmOS7dLUs5JUh5Bx+9dkvPs2XKWtaot8gq4uzrTqP7FVaxL9mPVnC4lq4W1SVJ4fJLWnbO+xb/T0rN9Xn8+50ljb3+/+HDLjbmnQS5CuSEnO45f/etSmWq1BJQuNdFLzkklBP8A9Vd8kezD4gIWEociOMjO6Z6Qcem4FYp32Y/EltSeXHYXvuff2th8t6Xk7r2Loh2fv/pwBdiiEnhbuvTbCE7f9VWL2nlLyWWbrnPdtO/71JRr2dvEpt1BNsQUo6AXRlIP13NC/Zy8UeFXulvtrDiycl+7hY4T2xg1xeV+U7041vqIxnTlzSUhLV3SFEEZQE9PvWROiL8G0h1idyeyZc1DaD17ZPoakK57K3inclj3mVpphI6EyXF4PrgN/wBqvY/sZa0kuhc/WVqZGMYZjOuFP0yQK7UMjOHKC+JGhdiRaxmU9b4yhvwtZfX+p2q9iXqFBlMKeXJmoRulLqsIz28owP2NSzt3sS2o4N51RcJpzlSWG0MpP9z+9dJ0v7NOhNKLQ7EtSXZCNw9JPNWD9VZx9q7WOXcmuPoYLwX1PNOg7eXoqohWtxxDSk8OEFXlOPmN66Yzf31/lJ+lZZjS0GOPIyPvvV4i0so6IA+1apNGbZi2rq8vqhVXKJy1djV+IKB+UU/dEjtXRC1TJUa9A8o17+7D0o5GO1CHmHDVQWaq5NPl0BTmnmnwGjhNUCzTyaWDRg+lAf/Z" alt="Símbolo da Farmácia: cálice com serpente" width="72" height="72">
+      </div>
+      <div class="header-textos">
+        <h1>Simulado Farmácia 2026.2</h1>
+        <p>Consulta de resultados</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ INSTRUÇÕES ============ -->
+    <section class="card instrucoes" aria-labelledby="titulo-instrucoes">
+      <h2 id="titulo-instrucoes">Como consultar</h2>
+      <ol>
+        <li>Digite seu <strong>Registro Acadêmico (RA)</strong> no primeiro campo.</li>
+        <li>Digite seu <strong>primeiro nome</strong> no segundo campo.</li>
+        <li>Clique em <strong>Buscar</strong> e aguarde o resultado.</li>
+        <li>Para fazer uma nova consulta, clique em <strong>Limpar</strong>.</li>
+      </ol>
+      <p class="nota">Acentos e letras maiúsculas ou minúsculas não interferem na busca.</p>
+    </section>
+
+    <!-- ============ FORMULÁRIO ============ -->
+    <section class="card" aria-labelledby="titulo-form">
+      <h2 id="titulo-form">Dados para consulta</h2>
+      <form id="formConsulta" novalidate>
+        <div class="campos">
+          <div class="campo">
+            <label for="ra">Número do Registro Acadêmico (RA)</label>
+            <input type="text" id="ra" name="ra" inputmode="numeric" autocomplete="off"
+                   placeholder="Ex.: 123456" required>
+          </div>
+          <div class="campo">
+            <label for="nome">Primeiro Nome</label>
+            <input type="text" id="nome" name="nome" autocomplete="given-name"
+                   placeholder="Ex.: Maria" required>
+          </div>
+        </div>
+        <div class="botoes">
+          <button type="submit" class="btn-buscar" id="btnBuscar">Buscar</button>
+          <button type="button" class="btn-limpar" id="btnLimpar">Limpar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ BOX DE RESULTADOS (oculta inicialmente) ============ -->
+    <section id="resultado" role="status" aria-live="polite" style="display: none;"></section>
+  </main>
+
+  <footer>© <span id="ano"></span> NDE de Farmácia. Todos os direitos reservados.</footer>
+
+  <script>
+    /* ============================================================
+       CONFIGURAÇÃO
+       Cole aqui a URL da implantação web do Apps Script
+       (termina em /exec)
+       ============================================================ */
+    const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbwpi1wAzIT3ccJ0Ck_b2nMHsHE9sevDtSyy5ToLfDP10r0dLFVriTnBdZRm587roaI/exec';
+    const TIMEOUT_MS = 20000;
+
+    const form      = document.getElementById('formConsulta');
+    const inputRA   = document.getElementById('ra');
+    const inputNome = document.getElementById('nome');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const btnLimpar = document.getElementById('btnLimpar');
+    const box       = document.getElementById('resultado');
+
+    document.getElementById('ano').textContent = new Date().getFullYear();
+
+    /* ---------- Utilidades de interface ---------- */
+    function mostrarBox(tipo, titulo, conteudo) {
+      box.className = tipo;                 // sucesso | erro | aviso
+      box.innerHTML = '';
+
+      const t = document.createElement('div');
+      t.className = 'titulo';
+      t.textContent = titulo;
+      box.appendChild(t);
+
+      if (typeof conteudo === 'string') {
+        const p = document.createElement('p');
+        p.textContent = conteudo;
+        box.appendChild(p);
+      } else if (conteudo) {
+        box.appendChild(conteudo);
+      }
+      box.style.display = 'block';
+    }
+
+    function esconderBox() {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      box.className = '';
+    }
+
+    /* Normaliza nomes de colunas: sem acento, sem espaço/underline, minúsculo */
+    function normalizarChave(texto) {
+      return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[\s_\-]+/g, '');
+    }
+
+    /* Valores numéricos iguais a zero (0, 0,0, 0.00, 0%, 0,00%) são exibidos como "-" */
+    function formatarValor(valor) {
+      const t = String(valor).trim();
+      return /^[-+]?0+([.,]0+)?\s*%?$/.test(t) ? '-' : valor;
+    }
+
+    /* Localiza a coluna na linha retornada, aceitando variações de nome.
+       Se o nome da sua coluna for diferente, inclua-o na lista correspondente. */
+    const COLUNAS = {
+      primeiroNome:  ['primeironome', 'nome'],
+      sobrenome:     ['sobrenome', 'sobrenomes', 'ultimonome'],
+      justificativa: ['justificativa'],
+      /* Coluna K da planilha Base_Alunos (nota de ME). Se o cabeçalho da coluna K tiver
+         outro nome, inclua a versão normalizada (sem acento, espaço ou hífen, minúscula) aqui. */
+      me:            ['me', 'notame', 'notademe', 'medidadeeficiencia', 'notamedidadeeficiencia', 'notadamedidadeeficiencia']
+    };
+
+    /* Converte o valor da planilha para o formato X,X (uma casa decimal, vírgula) */
+    function formatarNotaME(valor) {
+      const bruto = String(valor ?? '').trim();
+      if (!bruto) return null;
+      const num = parseFloat(bruto.replace('%', '').replace(',', '.'));
+      if (!isFinite(num)) return bruto;
+      return num.toFixed(1).replace('.', ',');
+    }
+
+    function acharChave(dados, variacoes) {
+      return Object.keys(dados).find(k => variacoes.includes(normalizarChave(k)));
+    }
+
+    function montarResultado(dados) {
+      const frag = document.createDocumentFragment();
+      const usadas = [];
+
+      // 1) Nome completo: primeiro nome + espaço + sobrenome, em negrito
+      const kNome = acharChave(dados, COLUNAS.primeiroNome);
+      const kSobre = acharChave(dados, COLUNAS.sobrenome);
+      const partes = [];
+      if (kNome)  { partes.push(String(dados[kNome]).trim());  usadas.push(kNome); }
+      if (kSobre) { partes.push(String(dados[kSobre]).trim()); usadas.push(kSobre); }
+      const nomeCompleto = partes.filter(Boolean).join(' ');
+      if (nomeCompleto) {
+        const div = document.createElement('div');
+        div.className = 'nome-aluno';
+        const strong = document.createElement('strong');
+        strong.textContent = nomeCompleto;
+        div.appendChild(strong);
+        frag.appendChild(div);
+      }
+
+      // 1.1) RA logo abaixo do nome
+      const kRA = Object.keys(dados).find(k => {
+        const n = normalizarChave(k);
+        return n === 'ra' || n.startsWith('registroacademico');
+      });
+      if (kRA) {
+        usadas.push(kRA);
+        const linhaRA = document.createElement('div');
+        linhaRA.className = 'ra-aluno';
+        const rotuloRA = document.createElement('span');
+        rotuloRA.textContent = 'RA: ';
+        const valorRA = document.createElement('strong');
+        const vRA = String(dados[kRA] ?? '').trim();
+        valorRA.textContent = vRA || '—';
+        linhaRA.append(rotuloRA, valorRA);
+        frag.appendChild(linhaRA);
+      }
+
+      // 2) Nota padronizada logo após o nome, em destaque
+      const chaves = Object.keys(dados);
+      const kPad = chaves.find(k => normalizarChave(k).startsWith('notapadroniz'));
+      if (kPad) {
+        usadas.push(kPad);
+        frag.appendChild(montarListaDados({ [kPad]: dados[kPad] }));
+      }
+
+      // 3) Questão discursiva: nota + justificativa associadas na mesma box (exibida ao final)
+      const kJust = chaves.find(k => normalizarChave(k).includes('justificativa'));
+      const kDisc = chaves.find(k => {
+        const n = normalizarChave(k);
+        return n.includes('discursiva') && !n.includes('justificativa') && k !== kJust;
+      });
+      let boxDiscursiva = null;
+      let blocoNotaDisc = null;
+      if (kDisc) {
+        const dl = document.createElement('dl');
+        dl.className = 'lista-dados bloco-nota-disc';
+        const item = document.createElement('div');
+        item.className = 'item-dado item-destaque';
+        const dt = document.createElement('dt');
+        dt.textContent = 'Nota alcançada';
+        const dd = document.createElement('dd');
+        const v = String(dados[kDisc] ?? '').trim();
+        dd.textContent = v ? formatarValor(v) : '—';
+        item.append(dt, dd);
+        dl.appendChild(item);
+        blocoNotaDisc = dl;
+      }
+      if (kJust || kDisc) {
+        if (kJust) usadas.push(kJust);
+        if (kDisc) usadas.push(kDisc);
+
+        const box = document.createElement('div');
+        box.className = 'box-justificativa';
+
+        const rotulo = document.createElement('div');
+        rotulo.className = 'rotulo';
+        rotulo.textContent = 'Justificativa';
+        box.appendChild(rotulo);
+
+        if (kJust) {
+          const texto = document.createElement('div');
+          texto.className = 'texto';
+          const valor = String(dados[kJust] ?? '').trim();
+          texto.textContent = valor || '—';
+          box.appendChild(texto);
+        }
+        if (kJust) boxDiscursiva = box;
+      }
+
+      // 4) Campos principais, na ordem definida: total de acertos, porcentagem, erros, em branco
+      const ehPorc = n => n.includes('porcent') || n.includes('percent') || n.includes('%');
+      const ordem = [
+        n => n.includes('acerto') && !ehPorc(n),
+        n => ehPorc(n),
+        n => n.includes('erro'),
+        n => n.includes('branco')
+      ];
+      const principais = {};
+      ordem.forEach(teste => {
+        const k = chaves.find(c => !usadas.includes(c) && teste(normalizarChave(c)));
+        if (k) { principais[k] = dados[k]; usadas.push(k); }
+      });
+      if (Object.keys(principais).length) frag.appendChild(montarListaDados(principais));
+
+      // 5) Quaisquer outros campos da planilha que não foram citados acima
+      const outros = montarListaDados(dados, usadas);
+      if (outros.children.length) frag.appendChild(outros);
+
+      // 6) Bloco separado com o detalhamento da discursiva: nota + justificativa, ao final
+      if (blocoNotaDisc || boxDiscursiva) {
+        const secao = document.createElement('section');
+        secao.className = 'bloco-discursiva';
+        const tituloSecao = document.createElement('div');
+        tituloSecao.className = 'titulo-bloco';
+        tituloSecao.textContent = 'Detalhamento - Questão discursiva';
+        secao.appendChild(tituloSecao);
+        if (blocoNotaDisc) secao.appendChild(blocoNotaDisc);
+        if (boxDiscursiva) secao.appendChild(boxDiscursiva);
+
+        // Observação com a nota de ME (coluna K), logo abaixo da box de Justificativa
+        const kME = acharChave(dados, COLUNAS.me);
+        const notaME = kME ? formatarNotaME(dados[kME]) : null;
+        if (notaME) {
+          const obs = document.createElement('div');
+          obs.className = 'obs-me';
+          const rotuloObs = document.createElement('strong');
+          rotuloObs.textContent = 'Observação:';
+          const numME = parseFloat(String(notaME).replace(',', '.'));
+          if (isFinite(numME) && numME === 0) {
+            // Aluno com ME igual a 0: texto específico
+            obs.append(
+              rotuloObs,
+              ' Conforme estabelecido no regulamento do Simulado de Farmácia 2026.2, você não atendeu os critérios mínimos para pontuação de ME'
+            );
+          } else {
+            const destaqueNota = document.createElement('strong');
+            destaqueNota.textContent = notaME;
+            obs.append(
+              rotuloObs,
+              ' Conforme estabelecido no regulamento do Simulado de Farmácia 2026.2, sua performance confere a nota de ',
+              destaqueNota,
+              ', a qual será aproveitada, nas disciplinas elegíveis, seja como ME ou como parte da nota da Avaliação da Unidade II.'
+            );
+          }
+          secao.appendChild(obs);
+        }
+        frag.appendChild(secao);
+      }
+      return frag;
+    }
+
+    function montarListaDados(dados, ignorar = []) {
+      const dl = document.createElement('dl');
+      dl.className = 'lista-dados';
+      Object.entries(dados).filter(([chave]) => !ignorar.includes(chave)).forEach(([chave, valor]) => {
+        const item = document.createElement('div');
+        item.className = 'item-dado';
+        if (normalizarChave(chave).startsWith('notapadroniz')) item.classList.add('item-destaque');
+        const dt = document.createElement('dt');
+        dt.textContent = chave.replace(/_/g, ' ');
+        const dd = document.createElement('dd');
+        dd.textContent = (valor === '' || valor == null) ? '—' : formatarValor(valor);
+        item.append(dt, dd);
+        dl.appendChild(item);
+      });
+      return dl;
+    }
+
+    function setCarregando(ativo) {
+      btnBuscar.disabled = ativo;
+      btnLimpar.disabled = ativo;
+      btnBuscar.innerHTML = ativo ? '<span class="spinner"></span>Buscando...' : 'Buscar';
+    }
+
+    /* ---------- Botão BUSCAR ---------- */
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+
+      const ra   = inputRA.value.trim();
+      const nome = inputNome.value.trim();
+
+      if (!ra || !nome) {
+        mostrarBox('aviso', 'Atenção', 'Preencha o RA e o Primeiro Nome antes de buscar.');
+        (!ra ? inputRA : inputNome).focus();
+        return;
+      }
+
+      if (URL_APPS_SCRIPT.includes('COLE_AQUI')) {
+        mostrarBox('erro', 'Configuração pendente', 'A URL do Apps Script ainda não foi informada no código da página.');
+        return;
+      }
+
+      setCarregando(true);
+      esconderBox();
+
+      const controlador = new AbortController();
+      const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+
+      try {
+        const url = new URL(URL_APPS_SCRIPT);
+        url.searchParams.set('ra', ra);
+        url.searchParams.set('nome', nome);
+
+        // GET simples (sem cabeçalhos customizados) evita bloqueio de CORS no Apps Script
+        const resposta = await fetch(url.toString(), {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controlador.signal
+        });
+
+        if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+
+        const retorno = await resposta.json();
+
+        if (retorno.status === 'sucesso') {
+          mostrarBox('sucesso', 'Registro encontrado', montarResultado(retorno.dados || {}));
+        } else if (retorno.status === 'nao_encontrado') {
+          mostrarBox('aviso', 'Nenhum registro encontrado', retorno.mensagem);
+        } else {
+          mostrarBox('erro', 'Não foi possível concluir', retorno.mensagem || 'Erro desconhecido.');
+        }
+      } catch (erro) {
+        const msg = erro.name === 'AbortError'
+          ? 'A consulta demorou mais que o esperado. Tente novamente.'
+          : 'Falha de comunicação com o servidor. Verifique sua conexão e tente novamente.';
+        mostrarBox('erro', 'Erro na consulta', msg);
+        console.error(erro);
+      } finally {
+        clearTimeout(temporizador);
+        setCarregando(false);
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    /* ---------- Botão LIMPAR ---------- */
+    btnLimpar.addEventListener('click', () => {
+      inputRA.value = '';
+      inputNome.value = '';
+      esconderBox();
+      inputRA.focus();
+    });
+  </script>
+</body>
+</html>
